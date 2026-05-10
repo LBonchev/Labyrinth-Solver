@@ -19,9 +19,10 @@ class LabyrinthSolverTest extends BaseTest
 
         $this->test2x2NoWalls();
         $this->testComplexLabyrinth();
+        $this->testIfExitIsWallButLabyrinthIsSolvable();
+        $this->testIfEntranceIsBLockedButLabyrinthIsSolvable();
         $this->shouldThrowErrorIfDiffInColumnsInOneRow();
-        $this->shouldThrowErrorIfExitIsBlocked();
-        $this->shouldThrowErrorIfEntranceIsBlocked();
+        $this->shouldThrowErrorIfEntranceAndExitAreBlocked();
         $this->shouldThrowErrorIfWrongSymbol();
         $this->shouldThrowErrorStingIsGiven();
 
@@ -32,7 +33,7 @@ class LabyrinthSolverTest extends BaseTest
     private function test2x2NoWalls(): void
     {
         $this->assertEquals(
-            "(test2x2NoWalls) 2x2 Matrix with no walls",
+            "(test2x2NoWalls) 2x2 labyrinth with no walls",
             3,
             function() {
                 return $this->labyrinthSolver->solution([
@@ -46,7 +47,7 @@ class LabyrinthSolverTest extends BaseTest
     private function testComplexLabyrinth(): void
     {
         $this->assertEquals(
-            "(testComplexLabyrinth) Test complex labyrinth",
+            "(testComplexLabyrinth) Test complex labyrinth where removing wall is required to find shortest path",
             11,
             function() {
                 return $this->labyrinthSolver->solution([
@@ -56,6 +57,32 @@ class LabyrinthSolverTest extends BaseTest
                     [0, 1, 1, 1, 1, 1],
                     [0, 1, 1, 1, 1, 1],
                     [0, 0, 0, 0, 0, 0]
+                ]);
+            }
+        );
+    }
+
+    private function testIfExitIsWallButLabyrinthIsSolvable(): void {
+        $this->assertEquals(
+            "(testIfExitIsWall) Test if exit is wall",
+            3,
+            function() {
+                return $this->labyrinthSolver->solution([
+                    [1, 0],
+                    [0, 0],
+                ]);
+            }
+        );
+    }
+
+    private function testIfEntranceIsBLockedButLabyrinthIsSolvable(): void {
+        $this->assertEquals(
+            "(testIfEntranceIsBLockedButLabyrinthIsSolvable) Test if entrance is wall",
+            3,
+            function() {
+                return $this->labyrinthSolver->solution([
+                    [0, 0],
+                    [0, 1],
                 ]);
             }
         );
@@ -75,26 +102,13 @@ class LabyrinthSolverTest extends BaseTest
         );
     }
 
-    private function shouldThrowErrorIfExitIsBlocked(): void {
+    private function shouldThrowErrorIfEntranceAndExitAreBlocked(): void {
         $this->assertThrows(
-            "(shouldThrowErrorIfExitIsBlocked) Should throw error when exit is blocked",
+            "(shouldThrowErrorIfEntranceAndExitAreBlocked) Should throw error when entrance and exit are both blocked",
             \InvalidArgumentException::class,
             function (){
                 $this->labyrinthSolver->solution([
                     [1, 0],
-                    [0, 0]
-                ]);
-            }
-        );
-    }
-
-    private function shouldThrowErrorIfEntranceIsBlocked(): void {
-        $this->assertThrows(
-            "(shouldThrowErrorIfEntranceIsBlocked) Should throw error when entrance is blocked",
-            \InvalidArgumentException::class,
-            function (){
-                $this->labyrinthSolver->solution([
-                    [0, 0],
                     [0, 1]
                 ]);
             }
@@ -107,7 +121,7 @@ class LabyrinthSolverTest extends BaseTest
             \InvalidArgumentException::class,
             function (){
                 $this->labyrinthSolver->solution([
-                    [2, 0],
+                    [0, 2],
                     [0, 0]
                 ]);
             }
@@ -120,7 +134,7 @@ class LabyrinthSolverTest extends BaseTest
             \InvalidArgumentException::class,
             function (){
                 $this->labyrinthSolver->solution([
-                    ['0', 0],
+                    [0, '0'],
                     [0, 0]
                 ]);
             }

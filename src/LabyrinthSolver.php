@@ -71,7 +71,7 @@ class LabyrinthSolver
 
         foreach ($map as $rowIndex => $row) {
             if (count($row) !== $width) {
-                throw new \InvalidArgumentException("Map must be a rectangular matrix.");
+                throw new \InvalidArgumentException("Every row must have a width of $width.");
             }
 
             foreach ($row as $colIndex => $cell) {
@@ -81,7 +81,7 @@ class LabyrinthSolver
             }
         }
 
-        if ($map[0][0] !== 0 || $map[$height-1][$width-1] !== 0) {
+        if ($map[0][0] !== 0 && $map[$height-1][$width-1] !== 0) {
             throw new \InvalidArgumentException("Entrance and Exit must be passable (0).");
         }
     }
